@@ -32,9 +32,27 @@
     ".gm-def{font-size:12px;height:auto;padding:4px 10px}" +
     ".gm-def.on{background:var(--bg-neutral);border-color:var(--border-stronger)}";
 
+  var BASE = {
+    "gm-q": "background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;margin:0 0 12px",
+    "gm-lv": "font-size:12px;padding:2px 8px;border-radius:var(--radius);display:inline-block;margin-bottom:6px",
+    "gm-t": "font-size:15px;font-weight:500;line-height:1.4",
+    "gm-b": "font-size:13px;color:var(--text-secondary);margin:4px 0 0;line-height:1.5",
+    "gm-op": "display:block;width:100%;text-align:left;padding:10px 12px;margin:8px 0 0;border-radius:var(--radius);height:auto;line-height:1.4",
+    "gm-ch": "font-size:11px;margin-right:8px;white-space:nowrap;display:inline-block",
+    "gm-w": "font-size:13px;color:var(--text-secondary);margin:8px 0 0;line-height:1.5",
+    "gm-row": "display:flex;gap:8px;align-items:center;margin-top:10px",
+    "gm-def": "font-size:12px;height:auto;padding:4px 10px"
+  };
+  var REC = "border:1.5px dashed var(--border-accent)";
+  var SEL = "background:var(--bg-accent);border:1.5px solid var(--fill-accent)";
+  var DEFON = "background:var(--bg-neutral);border-color:var(--border-stronger)";
+
   function el(tag, cls, text) {
     var e = document.createElement(tag);
-    if (cls) e.className = cls;
+    if (cls) {
+      e.className = cls;
+      cls.split(" ").forEach(function (c) { if (BASE[c]) e.style.cssText = BASE[c]; });
+    }
     if (text != null) e.textContent = text;
     return e;
   }
@@ -101,7 +119,9 @@
         card.appendChild(b);
       });
       if (q.w) card.appendChild(el("p", "gm-w", q.w));
-      var ta = el("textarea"); ta.placeholder = "Eigene Antwort, Rückfrage oder Anmerkung zu " + q.id.toUpperCase();
+      var ta = el("textarea");
+      ta.style.cssText = "width:100%;margin-top:10px;font-size:13px;min-height:38px;box-sizing:border-box";
+      ta.placeholder = "Eigene Antwort, Rückfrage oder Anmerkung zu " + q.id.toUpperCase();
       ta.oninput = function () { notes[q.id] = ta.value; err.hidden = true; count(); };
       card.appendChild(ta);
       var row = el("div", "gm-row");
@@ -109,7 +129,12 @@
       dbtn.onclick = function () { defer[q.id] = !defer[q.id]; if (defer[q.id]) st[q.id] = []; paint(); err.hidden = true; };
       row.appendChild(dbtn); card.appendChild(row);
       q._paint = function () {
-        btns.forEach(function (p) { p[1].classList.toggle("sel", st[q.id].indexOf(p[0]) >= 0); });
+        btns.forEach(function (p) {
+          var on = st[q.id].indexOf(p[0]) >= 0, isRec = recs.indexOf(p[0]) >= 0;
+          p[1].style.cssText = BASE["gm-op"] + (on ? ";" + SEL : isRec ? ";" + REC : "");
+          p[1].classList.toggle("sel", on);
+        });
+        dbtn.style.cssText = BASE["gm-def"] + (defer[q.id] ? ";" + DEFON : "");
         dbtn.classList.toggle("on", !!defer[q.id]);
         dbtn.textContent = defer[q.id] ? "Zurückgestellt" : "Zurückstellen";
       };
